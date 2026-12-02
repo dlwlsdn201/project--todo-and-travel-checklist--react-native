@@ -6,6 +6,7 @@
 <title>경주 1박2일 코스 플래너 (12/8–12/9)</title>
 <style>
 :root{
+  color-scheme:light;
   --bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mute:#6b7280;--line:#e5e1d8;--accent:#1f5e4b;
   --food:#c2410c;--bar:#6d28d9;--cafe:#0e7490;--sight:#15803d;--etc:#6b7280;
 }
@@ -23,10 +24,13 @@ main{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-colu
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-select,input,textarea,button{font:inherit}
+select,input,textarea,button{font:inherit;color:var(--ink)}
+.btn.primary,.dayb.on,.chip[aria-pressed=true]{color:#fff}
+select,input,textarea{background:#fff}
+dialog{background:#fff;color:var(--ink)}
 .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}
 .btn:hover{background:#f3f1ea}
-.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
 .badge{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
 .badge.food{background:var(--food)}.badge.bar{background:var(--bar)}.badge.cafe{background:var(--cafe)}.badge.sight{background:var(--sight)}.badge.etc{background:var(--etc)}
 .badge.guess{outline:2px dashed rgba(0,0,0,.35);outline-offset:1px}
