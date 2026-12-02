@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>경주 1박2일 코스 플래너 (12/8–12/9)</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mute:#6b7280;--line:#e5e1d8;--accent:#1f5e4b;
+  --food:#c2410c;--bar:#6d28d9;--cafe:#0e7490;--sight:#15803d;--etc:#6b7280;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+header{background:var(--accent);color:#fff;padding:18px 20px}
+header h1{margin:0 0 4px;font-size:20px}
+header p{margin:0;opacity:.85;font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel h2{margin:0 0 10px;font-size:15px}
+.notice{grid-column:1/-1;background:#fff7e6;border:1px solid #f1d28a;border-radius:10px;padding:10px 14px;font-size:13px}
+.notice b{color:#8a5a00}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+select,input,textarea,button{font:inherit}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}
+.btn:hover{background:#f3f1ea}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.badge.food{background:var(--food)}.badge.bar{background:var(--bar)}.badge.cafe{background:var(--cafe)}.badge.sight{background:var(--sight)}.badge.etc{background:var(--etc)}
+.badge.guess{outline:2px dashed rgba(0,0,0,.35);outline-offset:1px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.place{border:1px solid var(--line);border-left:5px solid var(--etc);border-radius:10px;padding:10px 12px;background:#fff}
+.place.food{border-left-color:var(--food)}.place.bar{border-left-color:var(--bar)}.place.cafe{border-left-color:var(--cafe)}.place.sight{border-left-color:var(--sight)}
+.place.flash{box-shadow:0 0 0 3px #facc15}
+.ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ph .nm{font-weight:700;font-size:15px}
+.meta{font-size:12px;color:var(--mute);margin:3px 0}
+.quote{font-size:13px;background:#faf8f3;border-radius:6px;padding:5px 8px;margin:6px 0;white-space:pre-wrap}
+.dist{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.dist span{background:#eef5f1;border-radius:6px;padding:2px 8px;font-size:13px}
+.dist span.na{background:#f3f4f6;color:var(--mute)}
+.links a{font-size:12px;margin-right:8px;word-break:break-all}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.dayb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer}
+.dayb.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.unk{font-size:12px;color:#a16207}
+svg text{font-family:inherit}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.plan ol{margin:4px 0 12px;padding-left:0;list-style:none}
+.plan li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.plan .leg{color:var(--mute);font-size:12px;padding-left:22px;border-bottom:none}
+.plan .tot{font-weight:700}
+dialog{border:1px solid var(--line);border-radius:12px;padding:16px;width:min(480px,94vw)}
+dialog label{display:block;font-size:12px;color:var(--mute);margin-top:8px}
+dialog input,dialog select,dialog textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.assump{font-size:12px;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>경주 1박 2일 코스 플래너 <small style="font-weight:400">· 12/8(화) – 12/9(수)</small></h1>
+  <p>숙소 <b>호호가</b> · 경북 경주시 원효로177번길 26-12 기준 · 카카오톡 대화방(11/15–12/2)에서 공유된 장소 정리</p>
+</header>
+
+<main>
+  <div class="notice">
+    <b>⚠ 확인 필요:</b> 대화방에는 장소가 대부분 <b>네이버 지도/블로그 링크</b>로만 공유되어 있어 장소명·좌표를 자동으로 읽지 못했습니다.
+    점선 테두리 배지는 대화 맥락으로 <u>추정한 유형</u>이고, "위치 미확정" 장소는 <b>[편집]</b>에서 이름과 좌표(구글/네이버 지도에서 복사한 <code>위도, 경도</code>)를 넣으면 거리·시간이 자동 계산됩니다.
+    숙소와 경주월드 좌표도 <b>근사값</b>입니다. 입력값은 이 브라우저에 자동 저장됩니다.
+  </div>
+
+  <section class="panel">
+    <h2>장소 목록 <span id="count" style="font-weight:400;color:var(--mute)"></span></h2>
+    <div class="toolbar" id="filters"></div>
+    <div class="toolbar">
+      정렬
+      <select id="sort" class="btn">
+        <option value="dist">숙소와 가까운 순</option>
+        <option value="type">유형별</option>
+        <option value="date">공유된 순서</option>
+      </select>
+      <button class="btn primary" id="addBtn">+ 장소 추가</button>
+      <button class="btn" id="editLodging">숙소 좌표 수정</button>
+      <button class="btn" id="resetBtn">초기화</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="assump">이동시간은 <b>직선거리 기반 추정</b>입니다 — 도보: 직선×1.3 ÷ 4.5km/h · 자차: 직선×1.4 ÷ 30km/h + 주차/승하차 3분. 실제 길찾기는 각 카드의 지도 버튼으로 확인하세요.</p>
+  </section>
+
+  <aside style="display:flex;flex-direction:column;gap:16px">
+    <section class="panel">
+      <h2>숙소 중심 거리 지도 <span style="font-weight:400;color:var(--mute)">(북쪽이 위)</span></h2>
+      <svg id="radar" viewBox="0 0 600 600" width="100%" role="img" aria-label="숙소 중심 방사형 거리 지도"></svg>
+      <div class="legend" id="legend"></div>
+    </section>
+    <section class="panel plan">
+      <h2>코스 초안
+        <select id="mode" class="btn" style="float:right"><option value="car">자차</option><option value="walk">도보</option></select>
+      </h2>
+      <div id="plan"></div>
+    </section>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h3 id="dlgTitle" style="margin:0 0 4px">장소 편집</h3>
+    <label>이름<input name="name" required></label>
+    <label>유형
+      <select name="type">
+        <option value="food">식당</option><option value="bar">술집</option>
+        <option value="cafe">카페</option><option value="sight">관광</option><option value="etc">미분류</option>
+      </select>
+    </label>
+    <label>좌표 (위도, 경도) — 예: 35.8330, 129.2160
+      <input name="coord" placeholder="구글지도 우클릭 → 좌표 복사">
+    </label>
+    <label>주소/검색어 (좌표 자동검색용)
+      <input name="q" placeholder="예: 경주시 첨성로 169">
+    </label>
+    <div style="margin-top:6px"><button type="button" class="btn" id="geoBtn">주소로 좌표 찾기 (OSM)</button> <span id="geoMsg" class="assump"></span></div>
+    <label>링크 (줄바꿈으로 구분)<textarea name="links" rows="2"></textarea></label>
+    <label>메모<textarea name="note" rows="2"></textarea></label>
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px">
+      <button type="button" class="btn" id="delBtn" style="color:#b91c1c">삭제</button>
+      <span><button type="button" class="btn" id="cancelBtn">취소</button> <button class="btn primary" value="ok">저장</button></span>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const TYPES={food:'식당',bar:'술집',cafe:'카페',sight:'관광',etc:'미분류'};
+const ICON={food:'🍽',bar:'🍶',cafe:'☕',sight:'🏛',etc:'❔'};
+const COLOR={food:'#c2410c',bar:'#6d28d9',cafe:'#0e7490',sight:'#15803d',etc:'#6b7280'};
+
+// 숙소/경주월드 좌표는 근사값입니다 (지도에서 확인 후 수정하세요).
+const DEFAULT_LODGING={name:'호호가 (숙소)',addr:'경북 경주시 원효로177번길 26-12',lat:35.8330,lng:129.2160};
+
+const DEFAULT_PLACES=[
+ {id:'p1',type:'sight',guess:false,name:'경주월드',lat:35.8385,lng:129.2838,approx:true,
+  who:'이진우 · 11/25',quote:'경주월드!?\n(해인: 실외활동이 너무 추울 듯… / 남기: 날 안 추우면 경주월드 루틴도 괜찮겠다)',
+  links:[],note:'보문로 544 · 12월 야외 어트랙션 추위 주의'},
+ {id:'p2',type:'food',guess:false,name:'솥밥 식당 ① (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 11/25',quote:'둘째날 점심으로 솥밥~~',links:['https://blog.naver.com/totototott/224478756266'],note:'둘째날 점심 후보'},
+ {id:'p3',type:'food',guess:false,name:'솥밥 식당 ② (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 11/25',quote:'둘째날 점심으로 솥밥~~',links:['https://blog.naver.com/dayzip_yj/224475374954'],note:'둘째날 점심 후보'},
+ {id:'p4',type:'sight',guess:true,name:'실내 미디어아트 (이름 미확인)',lat:null,lng:null,
+  who:'주해인 · 11/26',quote:'요렇게 실내 미디어아트 볼 수 있는 곳은 어떠신지?',links:['https://naver.me/FxCwOHo5'],note:''},
+ {id:'p5',type:'sight',guess:true,name:'어린이·성인 함께 놀 수 있는 곳 (이름 미확인)',lat:null,lng:null,
+  who:'주해인 · 11/26',quote:'아니면 여기는 어린이랑 성인까지 다 놀 수 있는 곳!',links:['https://naver.me/FbOfPPu7'],note:''},
+ {id:'p6',type:'food',guess:true,name:'둘째날 아침 후보 (이름 미확인)',lat:null,lng:null,
+  who:'주해인 · 11/26',quote:'난 여기 둘째날 아침으로 생각했다!',links:['https://naver.me/Fz8G5EHO'],note:''},
+ {id:'p7',type:'cafe',guess:false,name:'신상 샌드위치 카페 (이름 미확인)',lat:null,lng:null,
+  who:'주해인 · 11/26',quote:'신상카페라는데 보리 도우를 쓰는 샌드위치 가게래~',links:['https://naver.me/GgUIhHVT'],note:''},
+ {id:'p8',type:'food',guess:true,name:'첫날 저녁 후보 (이름 미확인)',lat:null,lng:null,
+  who:'주해인 · 11/26',quote:'첫날 저녁',links:['https://naver.me/IDFmiqsn'],note:''},
+ {id:'p9',type:'etc',guess:true,name:'링크만 공유 ("겨울왕국") (이름 미확인)',lat:null,lng:null,
+  who:'주해인 · 11/26',quote:'우리 가면 겨울왕국일듯',links:['https://naver.me/5qDrcgTj'],note:'맥락상 야외/계절 분위기 언급 — 장소 확인 필요'},
+ {id:'p10',type:'etc',guess:false,name:'네이버 지도 장소 (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 12/2',quote:'(지도 링크 공유)',links:['https://map.naver.com/p/entry/place/1805878558'],note:''},
+ {id:'p11',type:'etc',guess:false,name:'블로그 공유 ① (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 12/2',quote:'(블로그 링크 공유)',links:['https://blog.naver.com/di0neesos/224492689629'],note:''},
+ {id:'p12',type:'etc',guess:false,name:'블로그 공유 ② (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 12/2',quote:'(블로그 링크 공유)',links:['https://blog.naver.com/coccoday_/224487206689'],note:''},
+ {id:'p13',type:'etc',guess:false,name:'블로그 공유 ③ (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 12/2',quote:'(블로그 링크 공유)',links:['https://blog.naver.com/jennieluvsmay/224420567848'],note:''},
+ {id:'p14',type:'etc',guess:true,name:'"재밌어 보이지 않음?" 장소 (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 12/2',quote:'우왓 여기 재밋어보이지않음?\n(해인: 좋아보이네 / 기혼자 가도 되나 → 진우: 기혼자 껴라~)',links:['https://naver.me/57VZ90WQ'],note:'맥락상 술집/놀거리 추정'},
+ {id:'p15',type:'etc',guess:true,name:'"여기가 더 당기는군" 장소 (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 12/2',quote:'(해인: 여기가 더 당기는군 / 여기 가자!!)',links:['https://naver.me/GHvqITHC'],note:'해인 강력 추천 · 직전 링크와 비교 후보'},
+ {id:'p16',type:'etc',guess:false,name:'블로그 공유 ④ (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 12/2',quote:'(해인: 그애 여기!!!! 여기가자!!)',links:['https://blog.naver.com/misoonlog/224467559887'],note:'해인 강력 추천'},
+ {id:'p17',type:'etc',guess:false,name:'블로그 공유 ⑤ (이름 미확인)',lat:null,lng:null,
+  who:'이진우 · 12/2',quote:'(블로그 링크 공유)',links:['https://blog.naver.com/soomimm__/224426016438'],note:''},
+ {id:'p18',type:'etc',guess:false,name:'코스 추천 블로그 글',lat:null,lng:null,
+  who:'이진우 · 11/25',quote:'(경주 코스 블로그 공유)',links:['https://blog.naver.com/trip_chaebee/224490688567'],note:'여러 장소가 소개된 글일 수 있음'}
+];
+
+const KEY='gj-trip-v1';
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.places)return s}catch(e){}
+  return {lodging:{...DEFAULT_LODGING},places:JSON.parse(JSON.stringify(DEFAULT_PLACES)),day:{},order:{1:[],2:[]},filter:'all'}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+
+// ---- geo
+const R=6371;
+const rad=x=>x*Math.PI/180;
+function hav(a,b){const dLa=rad(b.lat-a.lat),dLo=rad(b.lng-a.lng);
+  const h=Math.sin(dLa/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function bearing(a,b){const y=Math.sin(rad(b.lng-a.lng))*Math.cos(rad(b.lat));
+  const x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lng-a.lng));return Math.atan2(y,x)}
+const has=p=>typeof p.lat==='number'&&typeof p.lng==='number';
+const walkMin=km=>Math.max(1,Math.round(km*1.3/4.5*60));
+const carMin=km=>Math.round(km*1.4/30*60)+3;
+const fmtT=m=>m>=60?`${Math.floor(m/60)}시간 ${m%60}분`:`${m}분`;
+const fmtD=km=>km<1?`${Math.round(km*1000)}m`:`${km.toFixed(1)}km`;
+const dist=p=>has(p)?hav(S.lodging,p):null;
+const byId=id=>S.places.find(p=>p.id===id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mapUrl=p=>has(p)?`https://www.google.com/maps/dir/?api=1&origin=${S.lodging.lat},${S.lodging.lng}&destination=${p.lat},${p.lng}`:`https://www.google.com/maps/search/${encodeURIComponent('경주 '+p.name.replace(/\(.*?\)/g,''))}`;
+
+// ---- filters
+function renderFilters(){
+  const f=document.getElementById('filters');
+  const counts={all:S.places.length};S.places.forEach(p=>counts[p.type]=(counts[p.type]||0)+1);
+  const items=[['all','전체'],...Object.entries(TYPES).map(([k,v])=>[k,`${ICON[k]} ${v}`]),['unk','📍 위치 미확정']];
+  f.innerHTML=items.map(([k,l])=>{const n=k==='unk'?S.places.filter(p=>!has(p)).length:(counts[k]||0);
+    return `<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l} ${n}</button>`}).join('');
+  f.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;save();renderAll()});
+}
+
+// ---- cards
+function visible(){
+  let a=S.places.filter(p=>S.filter==='all'||(S.filter==='unk'?!has(p):p.type===S.filter));
+  const s=document.getElementById('sort').value;
+  if(s==='dist')a.sort((x,y)=>(dist(x)??1e9)-(dist(y)??1e9));
+  else if(s==='type')a.sort((x,y)=>x.type.localeCompare(y.type));
+  return a;
+}
+function badge(p){return `<span class="badge ${p.type}${p.guess?' guess':''}" title="${p.guess?'대화 맥락으로 추정한 유형':''}">${ICON[p.type]} ${TYPES[p.type]}${p.guess?' (추정)':''}</span>`}
+function renderCards(){
+  const list=visible();
+  document.getElementById('count').textContent=`(${list.length}/${S.places.length})`;
+  document.getElementById('cards').innerHTML=list.map(p=>{
+    const d=dist(p);
+    const dh=d==null?`<span class="na">위치 미확정 — [편집]에서 좌표 입력 시 거리 계산</span>`
+      :`<span>📏 직선 ${fmtD(d)}${p.approx?' (근사)':''}</span><span>🚶 도보 약 ${fmtT(walkMin(d))}</span><span>🚗 자차 약 ${fmtT(carMin(d))}</span>`;
+    const day=S.day[p.id]||0;
+    return `<article class="place ${p.type}" id="card-${p.id}">
+      <div class="ph">${badge(p)}<span class="nm">${esc(p.name)}</span></div>
+      <div class="meta">${esc(p.who)}</div>
+      ${p.quote?`<div class="quote">${esc(p.quote)}</div>`:''}
+      ${p.note?`<div class="meta">📝 ${esc(p.note)}</div>`:''}
+      <div class="dist">${dh}</div>
+      <div class="links">${p.links.map(l=>`<a href="${esc(l)}" target="_blank" rel="noopener">🔗 원본 링크</a>`).join('')}<a href="${esc(mapUrl(p))}" target="_blank" rel="noopener">🗺 ${has(p)?'길찾기(구글)':'지도에서 검색'}</a></div>
+      <div class="row-actions">
+        <button class="dayb ${day===1?'on':''}" data-d="1" data-id="${p.id}">1일차</button>
+        <button class="dayb ${day===2?'on':''}" data-d="2" data-id="${p.id}">2일차</button>
+        <button class="btn" data-edit="${p.id}">편집</button>
+      </div></article>`}).join('')||'<p class="meta">해당하는 장소가 없습니다.</p>';
+  document.querySelectorAll('.dayb').forEach(b=>b.onclick=()=>setDay(b.dataset.id,+b.dataset.d));
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+}
+
+// ---- radar
+function renderRadar(){
+  const svg=document.getElementById('radar'),C=300,RR=265;
+  const pts=S.places.filter(has).map(p=>({p,d:hav(S.lodging,p),a:bearing(S.lodging,p)}));
+  const max=Math.max(0.5,...pts.map(x=>x.d))*1.1;
+  const steps=[0.5,1,2,3,5,10,20,40];const ring=steps.find(s=>s>=max)||40;
+  let h='';
+  for(let i=1;i<=4;i++){const r=RR*i/4;h+=`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="#d9d4c7" stroke-dasharray="4 4"/><text x="${C+4}" y="${C-r+13}" font-size="11" fill="#8a8575">${fmtD(ring*i/4)}</text>`}
+  h+=`<line x1="${C}" y1="${C-RR}" x2="${C}" y2="${C+RR}" stroke="#e5e1d8"/><line x1="${C-RR}" y1="${C}" x2="${C+RR}" y2="${C}" stroke="#e5e1d8"/><text x="${C-4}" y="18" font-size="13" fill="#8a8575">N</text>`;
+  pts.forEach(({p,d,a})=>{const r=d/ring*RR,x=C+r*Math.sin(a),y=C-r*Math.cos(a);
+    h+=`<g style="cursor:pointer" data-id="${p.id}"><line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="${COLOR[p.type]}" stroke-opacity=".25"/>
+      <circle cx="${x}" cy="${y}" r="9" fill="${COLOR[p.type]}" stroke="#fff" stroke-width="2"/>
+      <text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${ICON[p.type]}</text>
+      <text x="${x+12}" y="${y+4}" font-size="12" fill="#1f2328" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(p.name.replace(/\s*\(.*?\)/g,'').slice(0,12))}</text></g>`});
+  h+=`<circle cx="${C}" cy="${C}" r="12" fill="#1f5e4b" stroke="#fff" stroke-width="3"/><text x="${C}" y="${C+30}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5e4b">🏠 숙소</text>`;
+  if(!pts.length)h+=`<text x="${C}" y="${C-60}" text-anchor="middle" font-size="13" fill="#6b7280">좌표가 입력된 장소가 없습니다</text>`;
+  svg.innerHTML=h;
+  svg.querySelectorAll('g[data-id]').forEach(g=>g.onclick=()=>{S.filter='all';renderAll();const el=document.getElementById('card-'+g.dataset.id);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)});
+  document.getElementById('legend').innerHTML=Object.entries(TYPES).map(([k,v])=>`<span><i style="background:${COLOR[k]}"></i>${v}</span>`).join('')+`<span style="color:#6b7280">미확정 ${S.places.filter(p=>!has(p)).length}곳은 지도에서 제외</span>`;
+}
+
+// ---- plan
+function setDay(id,d){
+  const cur=S.day[id]||0;
+  if(cur){S.order[cur]=S.order[cur].filter(x=>x!==id)}
+  if(cur===d){delete S.day[id]}else{S.day[id]=d;S.order[d].push(id)}
+  save();renderAll();
+}
+function move(d,i,dir){const o=S.order[d],j=i+dir;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];save();renderPlan()}
+function renderPlan(){
+  const mode=document.getElementById('mode').value,fn=mode==='car'?carMin:walkMin;
+  let h='';
+  [1,2].forEach(d=>{
+    S.order[d]=S.order[d].filter(id=>byId(id));
+    const ids=S.order[d];
+    h+=`<h3 style="margin:8px 0 2px;font-size:14px">${d}일차 ${d===1?'(12/8 · 14:00 이후 출발)':'(12/9 · 해산)'}</h3><ol>`;
+    h+=`<li>🏠 <b>숙소</b></li>`;
+    let prev=S.lodging,total=0,unk=0;
+    ids.forEach((id,i)=>{const p=byId(id);
+      let leg='';
+      if(has(p)&&has(prev)){const km=hav(prev,p),m=fn(km);total+=m;leg=`<li class="leg">↓ ${mode==='car'?'🚗':'🚶'} ${fmtT(m)} · ${fmtD(km)}</li>`}
+      else{unk++;leg=`<li class="leg">↓ 이동시간 미확정</li>`}
+      h+=leg+`<li>${badge(p)} ${esc(p.name)} <span style="margin-left:auto;white-space:nowrap"><button class="dayb" data-mv="${d},${i},-1">▲</button><button class="dayb" data-mv="${d},${i},1">▼</button></span></li>`;
+      if(has(p))prev=p;
+    });
+    if(d===1&&ids.length&&has(prev)&&prev!==S.lodging){const km=hav(prev,S.lodging),m=fn(km);total+=m;h+=`<li class="leg">↓ 숙소 복귀 ${mode==='car'?'🚗':'🚶'} ${fmtT(m)}</li><li>🏠 <b>숙소</b></li>`}
+    h+=`</ol>`;
+    if(!ids.length)h+=`<p class="meta" style="margin-top:-6px">카드의 [${d}일차] 버튼으로 담으세요.</p>`;
+    else h+=`<p class="tot" style="margin:-6px 0 6px">이동 합계 약 ${fmtT(total)}${unk?` + 미확정 구간 ${unk}곳`:''}</p>`;
+  });
+  const el=document.getElementById('plan');el.innerHTML=h;
+  el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const[d,i,r]=b.dataset.mv.split(',').map(Number);move(d,i,r)});
+}
+
+// ---- edit dialog
+const dlg=document.getElementById('dlg'),form=document.getElementById('form');
+let editing=null,editLodgingMode=false;
+function openEdit(id){
+  editLodgingMode=false;editing=id;const p=id?byId(id):{type:'food',name:'',lat:null,lng:null,links:[],note:''};
+  document.getElementById('dlgTitle').textContent=id?'장소 편집':'장소 추가';
+  form.name.value=p.name;form.type.value=p.type;form.coord.value=has(p)?`${p.lat}, ${p.lng}`:'';
+  form.q.value='';form.links.value=(p.links||[]).join('\n');form.note.value=p.note||'';
+  form.links.parentElement.style.display=form.note.parentElement.style.display='';
+  document.getElementById('delBtn').style.display=id?'':'none';
+  document.getElementById('geoMsg').textContent='';dlg.showModal();
+}
+document.getElementById('addBtn').onclick=()=>openEdit(null);
+document.getElementById('editLodging').onclick=()=>{
+  editLodgingMode=true;editing=null;document.getElementById('dlgTitle').textContent='숙소 좌표 수정 (호호가)';
+  form.name.value=S.lodging.name;form.coord.value=`${S.lodging.lat}, ${S.lodging.lng}`;form.q.value=S.lodging.addr;
+  form.links.parentElement.style.display=form.note.parentElement.style.display='none';
+  document.getElementById('delBtn').style.display='none';document.getElementById('geoMsg').textContent='';dlg.showModal();
+};
+document.getElementById('cancelBtn').onclick=()=>dlg.close();
+document.getElementById('delBtn').onclick=()=>{
+  if(!confirm('이 장소를 목록에서 삭제할까요?'))return;
+  S.places=S.places.filter(p=>p.id!==editing);delete S.day[editing];[1,2].forEach(d=>S.order[d]=S.order[d].filter(x=>x!==editing));
+  save();dlg.close();renderAll();
+};
+document.getElementById('geoBtn').onclick=async()=>{
+  const q=form.q.value.trim()||form.name.value.trim(),m=document.getElementById('geoMsg');
+  if(!q){m.textContent='주소나 이름을 입력하세요';return}
+  m.textContent='검색 중…';
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q.includes('경주')?q:'경주 '+q));
+    const j=await r.json();
+    if(j[0]){form.coord.value=`${(+j[0].lat).toFixed(5)}, ${(+j[0].lon).toFixed(5)}`;m.textContent='찾음 — 위치가 맞는지 지도에서 확인하세요'}
+    else m.textContent='결과 없음 — 지도 앱에서 좌표를 복사해 입력하세요'}
+  catch(e){m.textContent='검색 실패(네트워크) — 좌표를 직접 입력하세요'}
+};
+form.onsubmit=e=>{
+  if(e.submitter&&e.submitter.value!=='ok')return;
+  const m=form.coord.value.match(/(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/);
+  const lat=m?+m[1]:null,lng=m?+m[2]:null;
+  if(editLodgingMode){if(m){S.lodging.lat=lat;S.lodging.lng=lng}S.lodging.name=form.name.value||S.lodging.name;S.lodging.addr=form.q.value||S.lodging.addr}
+  else{
+    const obj={type:form.type.value,guess:false,name:form.name.value.trim(),lat,lng,approx:false,
+      links:form.links.value.split('\n').map(s=>s.trim()).filter(Boolean),note:form.note.value.trim()};
+    if(editing){Object.assign(byId(editing),obj)}
+    else S.places.push({id:'u'+Date.now(),who:'직접 추가',quote:'',...obj});
+  }
+  save();renderAll();
+};
+document.getElementById('resetBtn').onclick=()=>{if(confirm('입력한 모든 수정/코스 선택을 지우고 초기 상태로 되돌릴까요?')){localStorage.removeItem(KEY);S=load();renderAll()}};
+document.getElementById('sort').onchange=renderCards;
+document.getElementById('mode').onchange=renderPlan;
+
+function renderAll(){renderFilters();renderCards();renderRadar();renderPlan()}
+renderAll();
+</script>
+</body>
+</html>
