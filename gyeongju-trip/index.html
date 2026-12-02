@@ -66,11 +66,7 @@ dialog input,dialog select,dialog textarea{width:100%;padding:6px 8px;border:1px
 </header>
 
 <main>
-  <div class="notice">
-    <b>⚠ 확인 필요:</b> 대화방에는 장소가 대부분 <b>네이버 지도/블로그 링크</b>로만 공유되어 있어 장소명·좌표를 자동으로 읽지 못했습니다.
-    점선 테두리 배지는 대화 맥락으로 <u>추정한 유형</u>이고, "위치 미확정" 장소는 <b>[편집]</b>에서 이름과 좌표(구글/네이버 지도에서 복사한 <code>위도, 경도</code>)를 넣으면 거리·시간이 자동 계산됩니다.
-    숙소와 경주월드 좌표도 <b>근사값</b>입니다. 입력값은 이 브라우저에 자동 저장됩니다.
-  </div>
+  <div class="notice"><b>ℹ 데이터 출처:</b> 장소명·주소·좌표는 대화방에 공유된 네이버 지도/블로그 링크에서 읽은 값입니다(12/2 21:37 기준 대화). 거리·시간은 <b>직선거리 기반 추정</b>이며, <u>발끝여행</u>만 좌표가 근사값입니다. 장소 추가/수정은 [편집]에서 가능합니다(입력값은 이 브라우저에만 저장).</div>
 
   <section class="panel">
     <h2>장소 목록 <span id="count" style="font-weight:400;color:var(--mute)"></span></h2>
@@ -136,50 +132,269 @@ const TYPES={food:'식당',bar:'술집',cafe:'카페',sight:'관광',etc:'미분
 const ICON={food:'🍽',bar:'🍶',cafe:'☕',sight:'🏛',etc:'❔'};
 const COLOR={food:'#c2410c',bar:'#6d28d9',cafe:'#0e7490',sight:'#15803d',etc:'#6b7280'};
 
-// 숙소/경주월드 좌표는 근사값입니다 (지도에서 확인 후 수정하세요).
-const DEFAULT_LODGING={name:'호호가 (숙소)',addr:'경북 경주시 원효로177번길 26-12',lat:35.8330,lng:129.2160};
+const DEFAULT_LODGING={name:'호호가 (숙소)',addr:'경북 경주시 원효로177번길 26-12',lat:35.8436727,lng:129.2212674};
 
 const DEFAULT_PLACES=[
- {id:'p1',type:'sight',guess:false,name:'경주월드',lat:35.8385,lng:129.2838,approx:true,
-  who:'이진우 · 11/25',quote:'경주월드!?\n(해인: 실외활동이 너무 추울 듯… / 남기: 날 안 추우면 경주월드 루틴도 괜찮겠다)',
-  links:[],note:'보문로 544 · 12월 야외 어트랙션 추위 주의'},
- {id:'p2',type:'food',guess:false,name:'솥밥 식당 ① (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 11/25',quote:'둘째날 점심으로 솥밥~~',links:['https://blog.naver.com/totototott/224478756266'],note:'둘째날 점심 후보'},
- {id:'p3',type:'food',guess:false,name:'솥밥 식당 ② (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 11/25',quote:'둘째날 점심으로 솥밥~~',links:['https://blog.naver.com/dayzip_yj/224475374954'],note:'둘째날 점심 후보'},
- {id:'p4',type:'sight',guess:true,name:'실내 미디어아트 (이름 미확인)',lat:null,lng:null,
-  who:'주해인 · 11/26',quote:'요렇게 실내 미디어아트 볼 수 있는 곳은 어떠신지?',links:['https://naver.me/FxCwOHo5'],note:''},
- {id:'p5',type:'sight',guess:true,name:'어린이·성인 함께 놀 수 있는 곳 (이름 미확인)',lat:null,lng:null,
-  who:'주해인 · 11/26',quote:'아니면 여기는 어린이랑 성인까지 다 놀 수 있는 곳!',links:['https://naver.me/FbOfPPu7'],note:''},
- {id:'p6',type:'food',guess:true,name:'둘째날 아침 후보 (이름 미확인)',lat:null,lng:null,
-  who:'주해인 · 11/26',quote:'난 여기 둘째날 아침으로 생각했다!',links:['https://naver.me/Fz8G5EHO'],note:''},
- {id:'p7',type:'cafe',guess:false,name:'신상 샌드위치 카페 (이름 미확인)',lat:null,lng:null,
-  who:'주해인 · 11/26',quote:'신상카페라는데 보리 도우를 쓰는 샌드위치 가게래~',links:['https://naver.me/GgUIhHVT'],note:''},
- {id:'p8',type:'food',guess:true,name:'첫날 저녁 후보 (이름 미확인)',lat:null,lng:null,
-  who:'주해인 · 11/26',quote:'첫날 저녁',links:['https://naver.me/IDFmiqsn'],note:''},
- {id:'p9',type:'etc',guess:true,name:'링크만 공유 ("겨울왕국") (이름 미확인)',lat:null,lng:null,
-  who:'주해인 · 11/26',quote:'우리 가면 겨울왕국일듯',links:['https://naver.me/5qDrcgTj'],note:'맥락상 야외/계절 분위기 언급 — 장소 확인 필요'},
- {id:'p10',type:'etc',guess:false,name:'네이버 지도 장소 (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 12/2',quote:'(지도 링크 공유)',links:['https://map.naver.com/p/entry/place/1805878558'],note:''},
- {id:'p11',type:'etc',guess:false,name:'블로그 공유 ① (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 12/2',quote:'(블로그 링크 공유)',links:['https://blog.naver.com/di0neesos/224492689629'],note:''},
- {id:'p12',type:'etc',guess:false,name:'블로그 공유 ② (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 12/2',quote:'(블로그 링크 공유)',links:['https://blog.naver.com/coccoday_/224487206689'],note:''},
- {id:'p13',type:'etc',guess:false,name:'블로그 공유 ③ (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 12/2',quote:'(블로그 링크 공유)',links:['https://blog.naver.com/jennieluvsmay/224420567848'],note:''},
- {id:'p14',type:'etc',guess:true,name:'"재밌어 보이지 않음?" 장소 (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 12/2',quote:'우왓 여기 재밋어보이지않음?\n(해인: 좋아보이네 / 기혼자 가도 되나 → 진우: 기혼자 껴라~)',links:['https://naver.me/57VZ90WQ'],note:'맥락상 술집/놀거리 추정'},
- {id:'p15',type:'etc',guess:true,name:'"여기가 더 당기는군" 장소 (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 12/2',quote:'(해인: 여기가 더 당기는군 / 여기 가자!!)',links:['https://naver.me/GHvqITHC'],note:'해인 강력 추천 · 직전 링크와 비교 후보'},
- {id:'p16',type:'etc',guess:false,name:'블로그 공유 ④ (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 12/2',quote:'(해인: 그애 여기!!!! 여기가자!!)',links:['https://blog.naver.com/misoonlog/224467559887'],note:'해인 강력 추천'},
- {id:'p17',type:'etc',guess:false,name:'블로그 공유 ⑤ (이름 미확인)',lat:null,lng:null,
-  who:'이진우 · 12/2',quote:'(블로그 링크 공유)',links:['https://blog.naver.com/soomimm__/224426016438'],note:''},
- {id:'p18',type:'etc',guess:false,name:'코스 추천 블로그 글',lat:null,lng:null,
-  who:'이진우 · 11/25',quote:'(경주 코스 블로그 공유)',links:['https://blog.naver.com/trip_chaebee/224490688567'],note:'여러 장소가 소개된 글일 수 있음'}
+{
+"id": "p1",
+"type": "sight",
+"guess": false,
+"name": "경주월드",
+"addr": "경북 경주시 보문로 544",
+"lat": 35.8363451,
+"lng": 129.2821431,
+"approx": false,
+"who": "이진우 · 11/25 (블로그 공유)",
+"quote": "경주월드!?\n(해인: 실외활동이 너무 추울 듯 / 남기: 날 안 추우면 경주월드 루틴도 괜찮겠다)",
+"links": [
+"https://blog.naver.com/trip_chaebee/224490688567"
+],
+"note": "크리스마스 윈터페스티벌·눈썰매장 소개 글 공유. 야외 어트랙션 추위 주의"
+},
+{
+"id": "p2",
+"type": "food",
+"guess": false,
+"name": "복길 경주본점",
+"addr": "경북 경주시 첨성로 71",
+"lat": 35.8331478,
+"lng": 129.2099711,
+"approx": false,
+"who": "이진우 · 11/25",
+"quote": "둘째날 점심으로 솥밥~~",
+"links": [
+"https://blog.naver.com/totototott/224478756266"
+],
+"note": "전복구이·불고기 솥밥 (황리단길)"
+},
+{
+"id": "p3",
+"type": "food",
+"guess": false,
+"name": "점심밥상 저녁술상",
+"addr": "경북 경주시 탈해로 41",
+"lat": 35.8496268,
+"lng": 129.2287682,
+"approx": false,
+"who": "이진우 · 11/25",
+"quote": "둘째날 점심으로 솥밥~~",
+"links": [
+"https://blog.naver.com/dayzip_yj/224475374954"
+],
+"note": "동천동 현지인 밥집"
+},
+{
+"id": "p4",
+"type": "sight",
+"guess": false,
+"name": "플래시백 계림",
+"addr": "경북 경주시 천북남로 14",
+"lat": 35.8445284,
+"lng": 129.2903338,
+"approx": false,
+"who": "주해인 · 11/26 / 이진우 · 12/2",
+"quote": "요렇게 실내 미디어아트 볼 수 있는 곳은 어떠신지?\n(12/2 해인: 그애 여기!!!! 여기가자!!)",
+"links": [
+"https://naver.me/FxCwOHo5",
+"https://blog.naver.com/misoonlog/224467559887"
+],
+"note": "테마파크·실내 · 해인 강력 추천"
+},
+{
+"id": "p5",
+"type": "sight",
+"guess": false,
+"name": "원더스페이스 경주점",
+"addr": "경북 경주시 보문로 391",
+"lat": 35.8471679,
+"lng": 129.2829682,
+"approx": false,
+"who": "주해인 · 11/26",
+"quote": "아니면 여기는 어린이랑 성인까지 다 놀 수 있는 곳!",
+"links": [
+"https://naver.me/FbOfPPu7"
+],
+"note": "테마파크 (보문)"
+},
+{
+"id": "p6",
+"type": "cafe",
+"guess": false,
+"name": "키도트",
+"addr": "경북 경주시 포석로1095번길 5",
+"lat": 35.8387295,
+"lng": 129.2094691,
+"approx": false,
+"who": "주해인 · 11/26",
+"quote": "난 여기 둘째날 아침으로 생각했다!",
+"links": [
+"https://naver.me/Fz8G5EHO"
+],
+"note": "카페·디저트 · 둘째날 아침 후보"
+},
+{
+"id": "p7",
+"type": "cafe",
+"guess": false,
+"name": "도우리",
+"addr": "경북 경주시 원효로 105-1",
+"lat": 35.8421191,
+"lng": 129.2124556,
+"approx": false,
+"who": "주해인 · 11/26",
+"quote": "신상카페라는데 보리 도우를 쓰는 샌드위치 가게래~",
+"links": [
+"https://naver.me/GgUIhHVT"
+],
+"note": "브런치카페"
+},
+{
+"id": "p8",
+"type": "food",
+"guess": false,
+"name": "료미",
+"addr": "경북 경주시 포석로 1058-1",
+"lat": 35.835637,
+"lng": 129.2097548,
+"approx": false,
+"who": "주해인 · 11/26",
+"quote": "첫날 저녁",
+"links": [
+"https://naver.me/IDFmiqsn"
+],
+"note": "일식당 · 리뷰 많음(웨이팅 가능성)"
+},
+{
+"id": "p9",
+"type": "sight",
+"guess": false,
+"name": "국민힐링파크",
+"addr": "경북 경주시 산내면 문복로 1280-8",
+"lat": 35.7403872,
+"lng": 129.0633417,
+"approx": false,
+"who": "주해인 · 11/26",
+"quote": "우리 가면 겨울왕국일듯",
+"links": [
+"https://naver.me/5qDrcgTj"
+],
+"note": "테마파크 · 시내에서 멀어 이동시간 큼"
+},
+{
+"id": "p10",
+"type": "bar",
+"guess": false,
+"name": "황남주택",
+"addr": "경북 경주시 포석로1050번길 45-8",
+"lat": 35.8348088,
+"lng": 129.2148407,
+"approx": false,
+"who": "이진우 · 12/2",
+"quote": "우왓 여기 재밋어보이지않음?\n(해인: 좋아보이네 / 기혼자 가도 되나 → 진우: 기혼자 껴라~)",
+"links": [
+"https://naver.me/57VZ90WQ"
+],
+"note": "맥주·호프"
+},
+{
+"id": "p11",
+"type": "bar",
+"guess": false,
+"name": "계림주막",
+"addr": "경북 경주시 포석로1050번길 23-9",
+"lat": 35.8349397,
+"lng": 129.2119559,
+"approx": false,
+"who": "이진우 · 12/2",
+"quote": "(해인: 여기가 더 당기는군)",
+"links": [
+"https://naver.me/GHvqITHC"
+],
+"note": "요리주점"
+},
+{
+"id": "p12",
+"type": "food",
+"guess": false,
+"name": "소향몽 황리단길본점",
+"addr": "경북 경주시 사정로57번길 16 1층",
+"lat": 35.8378528,
+"lng": 129.209364,
+"approx": false,
+"who": "이진우 · 12/2",
+"quote": "(네이버 지도 장소 공유)",
+"links": [
+"https://map.naver.com/p/entry/place/1805878558"
+],
+"note": "한식 · 리뷰 11,000+ (웨이팅 가능성)"
+},
+{
+"id": "p13",
+"type": "bar",
+"guess": false,
+"name": "모모치준 황남",
+"addr": "경북 경주시 첨성로81번길 7 2층",
+"lat": 35.8337135,
+"lng": 129.2109924,
+"approx": false,
+"who": "이진우 · 12/2",
+"quote": "(블로그 공유)",
+"links": [
+"https://blog.naver.com/di0neesos/224492689629"
+],
+"note": "야키니쿠·하이볼·생맥주 (술집)"
+},
+{
+"id": "p14",
+"type": "cafe",
+"guess": false,
+"name": "발끝여행 (족욕카페)",
+"addr": "경북 경주시 포석로 1058-7",
+"lat": 35.8357,
+"lng": 129.2098,
+"approx": true,
+"who": "이진우 · 12/2",
+"quote": "(블로그 공유)",
+"links": [
+"https://blog.naver.com/coccoday_/224487206689"
+],
+"note": "아로마 족욕·발마사지 13,000원 · 좌표는 인근(료미) 기준 근사값"
+},
+{
+"id": "p15",
+"type": "cafe",
+"guess": false,
+"name": "커피템플 경주",
+"addr": "경북 경주시 태종로 812 2층",
+"lat": 35.8407855,
+"lng": 129.2166322,
+"approx": false,
+"who": "이진우 · 12/2",
+"quote": "(블로그 공유)",
+"links": [
+"https://blog.naver.com/jennieluvsmay/224420567848"
+],
+"note": "국가대표 바리스타 카페 · 오렌지라떼"
+},
+{
+"id": "p16",
+"type": "bar",
+"guess": false,
+"name": "오니 (이자카야)",
+"addr": "경북 경주시 첨성로73번길 17",
+"lat": 35.8345312,
+"lng": 129.2102969,
+"approx": false,
+"who": "이진우 · 12/2",
+"quote": "(블로그 공유)",
+"links": [
+"https://blog.naver.com/soomimm__/224426016438"
+],
+"note": "황리단길 이자카야"
+}
 ];
 
-const KEY='gj-trip-v1';
+const KEY='gj-trip-v2';
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.places)return s}catch(e){}
   return {lodging:{...DEFAULT_LODGING},places:JSON.parse(JSON.stringify(DEFAULT_PLACES)),day:{},order:{1:[],2:[]},filter:'all'}}
@@ -226,12 +441,12 @@ function renderCards(){
   document.getElementById('count').textContent=`(${list.length}/${S.places.length})`;
   document.getElementById('cards').innerHTML=list.map(p=>{
     const d=dist(p);
-    const dh=d==null?`<span class="na">위치 미확정 — [편집]에서 좌표 입력 시 거리 계산</span>`
+    const dh=d==null?`<span class="na">위치 미확정</span>`
       :`<span>📏 직선 ${fmtD(d)}${p.approx?' (근사)':''}</span><span>🚶 도보 약 ${fmtT(walkMin(d))}</span><span>🚗 자차 약 ${fmtT(carMin(d))}</span>`;
     const day=S.day[p.id]||0;
     return `<article class="place ${p.type}" id="card-${p.id}">
       <div class="ph">${badge(p)}<span class="nm">${esc(p.name)}</span></div>
-      <div class="meta">${esc(p.who)}</div>
+      <div class="meta">${p.addr?'📍 '+esc(p.addr)+' · ':''}${esc(p.who)}</div>
       ${p.quote?`<div class="quote">${esc(p.quote)}</div>`:''}
       ${p.note?`<div class="meta">📝 ${esc(p.note)}</div>`:''}
       <div class="dist">${dh}</div>
@@ -249,16 +464,16 @@ function renderCards(){
 function renderRadar(){
   const svg=document.getElementById('radar'),C=300,RR=265;
   const pts=S.places.filter(has).map(p=>({p,d:hav(S.lodging,p),a:bearing(S.lodging,p)}));
-  const max=Math.max(0.5,...pts.map(x=>x.d))*1.1;
+  const near=pts.filter(x=>x.d<=8);const max=Math.max(0.5,...near.map(x=>x.d))*1.1;
   const steps=[0.5,1,2,3,5,10,20,40];const ring=steps.find(s=>s>=max)||40;
   let h='';
   for(let i=1;i<=4;i++){const r=RR*i/4;h+=`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="#d9d4c7" stroke-dasharray="4 4"/><text x="${C+4}" y="${C-r+13}" font-size="11" fill="#8a8575">${fmtD(ring*i/4)}</text>`}
   h+=`<line x1="${C}" y1="${C-RR}" x2="${C}" y2="${C+RR}" stroke="#e5e1d8"/><line x1="${C-RR}" y1="${C}" x2="${C+RR}" y2="${C}" stroke="#e5e1d8"/><text x="${C-4}" y="18" font-size="13" fill="#8a8575">N</text>`;
-  pts.forEach(({p,d,a})=>{const r=d/ring*RR,x=C+r*Math.sin(a),y=C-r*Math.cos(a);
+  pts.forEach(({p,d,a})=>{const far=d>ring*1.05,r=far?RR:d/ring*RR,x=C+r*Math.sin(a),y=C-r*Math.cos(a);
     h+=`<g style="cursor:pointer" data-id="${p.id}"><line x1="${C}" y1="${C}" x2="${x}" y2="${y}" stroke="${COLOR[p.type]}" stroke-opacity=".25"/>
       <circle cx="${x}" cy="${y}" r="9" fill="${COLOR[p.type]}" stroke="#fff" stroke-width="2"/>
       <text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${ICON[p.type]}</text>
-      <text x="${x+12}" y="${y+4}" font-size="12" fill="#1f2328" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(p.name.replace(/\s*\(.*?\)/g,'').slice(0,12))}</text></g>`});
+      <text x="${x+12}" y="${y+4}" font-size="12" fill="#1f2328" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(p.name.replace(/\s*\(.*?\)/g,'').slice(0,12))}${far?' ('+fmtD(d)+', 축척 밖)':''}</text></g>`});
   h+=`<circle cx="${C}" cy="${C}" r="12" fill="#1f5e4b" stroke="#fff" stroke-width="3"/><text x="${C}" y="${C+30}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5e4b">🏠 숙소</text>`;
   if(!pts.length)h+=`<text x="${C}" y="${C-60}" text-anchor="middle" font-size="13" fill="#6b7280">좌표가 입력된 장소가 없습니다</text>`;
   svg.innerHTML=h;
