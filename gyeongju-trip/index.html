@@ -118,10 +118,10 @@ dialog input,dialog select,dialog textarea{width:100%;padding:6px 8px;border:1px
     <label>좌표 (위도, 경도) — 예: 35.8330, 129.2160
       <input name="coord" placeholder="구글지도 우클릭 → 좌표 복사">
     </label>
-    <label>주소/검색어 (좌표 자동검색용)
+    <label>주소 (참고용 메모)
       <input name="q" placeholder="예: 경주시 첨성로 169">
     </label>
-    <div style="margin-top:6px"><button type="button" class="btn" id="geoBtn">주소로 좌표 찾기 (OSM)</button> <span id="geoMsg" class="assump"></span></div>
+    <div id="geoMsg" class="assump"></div>
     <label>링크 (줄바꿈으로 구분)<textarea name="links" rows="2"></textarea></label>
     <label>메모<textarea name="note" rows="2"></textarea></label>
     <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px">
@@ -183,7 +183,7 @@ const KEY='gj-trip-v1';
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.places)return s}catch(e){}
   return {lodging:{...DEFAULT_LODGING},places:JSON.parse(JSON.stringify(DEFAULT_PLACES)),day:{},order:{1:[],2:[]},filter:'all'}}
-function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 // ---- geo
 const R=6371;
@@ -309,30 +309,21 @@ function openEdit(id){
   form.q.value='';form.links.value=(p.links||[]).join('\n');form.note.value=p.note||'';
   form.links.parentElement.style.display=form.note.parentElement.style.display='';
   document.getElementById('delBtn').style.display=id?'':'none';
-  document.getElementById('geoMsg').textContent='';dlg.showModal();
+  dlg.showModal();
 }
 document.getElementById('addBtn').onclick=()=>openEdit(null);
 document.getElementById('editLodging').onclick=()=>{
   editLodgingMode=true;editing=null;document.getElementById('dlgTitle').textContent='숙소 좌표 수정 (호호가)';
   form.name.value=S.lodging.name;form.coord.value=`${S.lodging.lat}, ${S.lodging.lng}`;form.q.value=S.lodging.addr;
   form.links.parentElement.style.display=form.note.parentElement.style.display='none';
-  document.getElementById('delBtn').style.display='none';document.getElementById('geoMsg').textContent='';dlg.showModal();
+  document.getElementById('delBtn').style.display='none';dlg.showModal();
 };
 document.getElementById('cancelBtn').onclick=()=>dlg.close();
-document.getElementById('delBtn').onclick=()=>{
-  if(!confirm('이 장소를 목록에서 삭제할까요?'))return;
+document.getElementById('delBtn').onclick=e=>{
+  if(e.target.dataset.arm!=='1'){e.target.dataset.arm='1';e.target.textContent='한 번 더 누르면 삭제';return}
+  e.target.dataset.arm='0';e.target.textContent='삭제';
   S.places=S.places.filter(p=>p.id!==editing);delete S.day[editing];[1,2].forEach(d=>S.order[d]=S.order[d].filter(x=>x!==editing));
   save();dlg.close();renderAll();
-};
-document.getElementById('geoBtn').onclick=async()=>{
-  const q=form.q.value.trim()||form.name.value.trim(),m=document.getElementById('geoMsg');
-  if(!q){m.textContent='주소나 이름을 입력하세요';return}
-  m.textContent='검색 중…';
-  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q.includes('경주')?q:'경주 '+q));
-    const j=await r.json();
-    if(j[0]){form.coord.value=`${(+j[0].lat).toFixed(5)}, ${(+j[0].lon).toFixed(5)}`;m.textContent='찾음 — 위치가 맞는지 지도에서 확인하세요'}
-    else m.textContent='결과 없음 — 지도 앱에서 좌표를 복사해 입력하세요'}
-  catch(e){m.textContent='검색 실패(네트워크) — 좌표를 직접 입력하세요'}
 };
 form.onsubmit=e=>{
   if(e.submitter&&e.submitter.value!=='ok')return;
@@ -347,7 +338,9 @@ form.onsubmit=e=>{
   }
   save();renderAll();
 };
-document.getElementById('resetBtn').onclick=()=>{if(confirm('입력한 모든 수정/코스 선택을 지우고 초기 상태로 되돌릴까요?')){localStorage.removeItem(KEY);S=load();renderAll()}};
+document.getElementById('resetBtn').onclick=e=>{
+  const b=e.target;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 초기화';setTimeout(()=>{b.dataset.arm='0';b.textContent='초기화'},3000);return}
+  try{localStorage.removeItem(KEY)}catch(_){}S=load();b.dataset.arm='0';b.textContent='초기화';renderAll()};
 document.getElementById('sort').onchange=renderCards;
 document.getElementById('mode').onchange=renderPlan;
 
